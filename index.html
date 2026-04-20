@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EducationGamesFida</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #fdf2f8; /* Soft pink background */
+            touch-action: manipulation;
+            user-select: none;
+        }
+        .bounce-in {
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        .pop {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        .shadow-puzzle {
+            filter: contrast(0) brightness(0.7) opacity(0.8);
+        }
+        .star-spin {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen text-slate-800">
+
+    <!-- Mobile App Container -->
+    <div id="app-container" class="w-full max-w-md bg-white min-h-screen shadow-2xl relative overflow-hidden flex flex-col">
+        
+        <!-- Top Bar -->
+        <div class="bg-pink-400 text-white p-4 flex justify-between items-center shadow-md z-10 rounded-b-2xl">
+            <h1 class="text-xl font-bold tracking-wide">🌟 GamesFida</h1>
+            <div class="flex items-center space-x-1 bg-white/30 px-3 py-1 rounded-full">
+                <span class="text-yellow-300 text-xl">⭐</span>
+                <span id="star-score" class="font-bold text-lg">0</span>
+            </div>
+        </div>
+
+        <!-- SPLASH SCREEN -->
+        <div id="screen-splash" class="flex-1 flex flex-col items-center justify-center p-6 space-y-8 absolute inset-0 bg-gradient-to-b from-pink-200 to-purple-200 z-50">
+            <div class="text-center bounce-in">
+                <div class="text-8xl mb-4">🎈</div>
+                <h1 class="text-4xl font-bold text-purple-600 mb-2">Pendidikan<br>Anak Usia Dini</h1>
+                <p class="text-xl text-pink-500 font-semibold">Bersama Fida!</p>
+            </div>
+            <button onclick="startGameApp()" class="bg-purple-500 text-white text-2xl font-bold py-4 px-10 rounded-full shadow-[0_6px_0_#7e22ce] active:shadow-[0_0px_0_#7e22ce] active:translate-y-[6px] transition-all pop">
+                Mulai Main! ▶️
+            </button>
+        </div>
+
+        <!-- MENU SCREEN -->
+        <div id="screen-menu" class="hidden flex-1 p-6 flex flex-col space-y-4 overflow-y-auto pb-10 bg-blue-50">
+            <h2 class="text-2xl font-bold text-center text-blue-600 mb-2">Pilih Permainan</h2>
+            
+            <button onclick="openGame('huruf')" class="bg-red-400 p-4 rounded-3xl shadow-[0_5px_0_#b91c1c] active:translate-y-[5px] active:shadow-none transition-all flex items-center space-x-4">
+                <div class="bg-white rounded-2xl w-16 h-16 flex items-center justify-center text-4xl">🅰️</div>
+                <div class="text-left text-white">
+                    <h3 class="text-2xl font-bold">Tebak Huruf</h3>
+                    <p class="text-sm opacity-90">Belajar ABC</p>
+                </div>
+            </button>
+
+            <button onclick="openGame('warna')" class="bg-green-400 p-4 rounded-3xl shadow-[0_5px_0_#15803d] active:translate-y-[5px] active:shadow-none transition-all flex items-center space-x-4">
+                <div class="bg-white rounded-2xl w-16 h-16 flex items-center justify-center text-4xl flex-wrap p-2">
+                    <div class="w-1/2 h-1/2 bg-red-500 rounded-tl-lg"></div><div class="w-1/2 h-1/2 bg-blue-500 rounded-tr-lg"></div>
+                    <div class="w-1/2 h-1/2 bg-yellow-500 rounded-bl-lg"></div><div class="w-1/2 h-1/2 bg-purple-500 rounded-br-lg"></div>
+                </div>
+                <div class="text-left text-white">
+                    <h3 class="text-2xl font-bold">Cocokkan Warna</h3>
+                    <p class="text-sm opacity-90">Kenali warna-warni</p>
+                </div>
+            </button>
+
+            <button onclick="openGame('angka')" class="bg-yellow-400 p-4 rounded-3xl shadow-[0_5px_0_#a16207] active:translate-y-[5px] active:shadow-none transition-all flex items-center space-x-4">
+                <div class="bg-white rounded-2xl w-16 h-16 flex items-center justify-center text-4xl text-blue-600 font-bold">123</div>
+                <div class="text-left text-white">
+                    <h3 class="text-2xl font-bold">Hitung Angka</h3>
+                    <p class="text-sm opacity-90">Mari berhitung</p>
+                </div>
+            </button>
+
+            <button onclick="openGame('puzzle')" class="bg-purple-400 p-4 rounded-3xl shadow-[0_5px_0_#6b21a8] active:translate-y-[5px] active:shadow-none transition-all flex items-center space-x-4">
+                <div class="bg-white rounded-2xl w-16 h-16 flex items-center justify-center text-4xl">🧩</div>
+                <div class="text-left text-white">
+                    <h3 class="text-2xl font-bold">Puzzle Bentuk</h3>
+                    <p class="text-sm opacity-90">Tebak bayangan</p>
+                </div>
+            </button>
+
+            <button onclick="openGame('hewan')" class="bg-orange-400 p-4 rounded-3xl shadow-[0_5px_0_#c2410c] active:translate-y-[5px] active:shadow-none transition-all flex items-center space-x-4">
+                <div class="bg-white rounded-2xl w-16 h-16 flex items-center justify-center text-4xl">🐄</div>
+                <div class="text-left text-white">
+                    <h3 class="text-2xl font-bold">Suara Hewan</h3>
+                    <p class="text-sm opacity-90">Siapa bersuara?</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="screen-game" class="hidden flex-1 flex flex-col p-6 bg-pink-50 relative">
+            <button onclick="backToMenu()" class="absolute top-4 left-4 bg-white/80 p-2 rounded-xl text-pink-500 font-bold z-10 active:bg-pink-100">
+                ⬅️ Kembali
+            </button>
+            
+            <div id="game-title" class="text-2xl font-bold text-center mt-12 mb-6 text-pink-600">Judul Game</div>
+            
+            <!-- Game Container Content -->
+            <div id="game-content" class="flex-1 flex flex-col items-center justify-center space-y-8">
+                <!-- Dynamically filled by JS -->
+            </div>
+        </div>
+
+        <!-- REWARD OVERLAY -->
+        <div id="reward-overlay" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+            <div class="bg-white p-8 rounded-[3rem] flex flex-col items-center text-center space-y-6 bounce-in max-w-sm w-full">
+                <div class="text-8xl star-spin">🌟</div>
+                <h2 id="reward-text" class="text-3xl font-bold text-orange-500">Pintar Sekali!</h2>
+                <button onclick="nextLevel()" class="bg-green-500 text-white text-2xl font-bold py-3 px-8 rounded-full shadow-[0_5px_0_#15803d] active:shadow-none active:translate-y-[5px] w-full">
+                    Lanjut ▶️
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AUDIO CONTEXT SCRIPT -->
+    <script>
+        // State
+        let globalStars = 0;
+        let currentGameType = '';
+        let currentCorrectAnswer = null;
+        let isProcessing = false;
+
+        // Audio Context for Web Audio API (Generated sounds)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'benar') {
+                // Happy ting sound
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'salah') {
+                // Sad boop sound
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // Text-to-Speech Helper
+        function speak(text, rate = 0.9, pitch = 1.2) {
+            window.speechSynthesis.cancel(); // Stop current speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID'; // Indonesian
+            utterance.rate = rate; // Slightly slower for kids
+            utterance.pitch = pitch; // Cute higher pitch
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Navigation Functions
+        function startGameApp() {
+            initAudio(); // Initialize audio context on first user interaction
+            speak("Halo! Selamat datang. Ayo kita belajar dan bermain bersama!", 0.9, 1.2);
+            document.getElementById('screen-splash').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+        }
+
+        function backToMenu() {
+            window.speechSynthesis.cancel();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            speak("Pilih permainan yang kamu suka");
+        }
+
+        function updateStars() {
+            document.getElementById('star-score').innerText = globalStars;
+        }
+
+        // Game Engine Loader
+        function openGame(gameType) {
+            window.speechSynthesis.cancel();
+            currentGameType = gameType;
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            
+            const titles = {
+                'huruf': 'Tebak Huruf 🅰️',
+                'warna': 'Cocokkan Warna 🎨',
+                'angka': 'Hitung Angka 🔢',
+                'puzzle': 'Puzzle Bayangan 🧩',
+                'hewan': 'Suara Hewan 🐄'
+            };
+            document.getElementById('game-title').innerText = titles[gameType];
+            
+            loadLevel();
+        }
+
+        function loadLevel() {
+            isProcessing = false;
+            const content = document.getElementById('game-content');
+            content.innerHTML = ''; // Clear previous
+
+            if (currentGameType === 'huruf') initGameHuruf(content);
+            else if (currentGameType === 'warna') initGameWarna(content);
+            else if (currentGameType === 'angka') initGameAngka(content);
+            else if (currentGameType === 'puzzle') initGamePuzzle(content);
+            else if (currentGameType === 'hewan') initGameHewan(content);
+        }
+
+        // --- GAME 1: TEBAK HURUF ---
+        function initGameHuruf(container) {
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            const target = letters[Math.floor(Math.random() * letters.length)];
+            currentCorrectAnswer = target;
+            
+            // Generate 2 wrong answers
+            let options = [target];
+            while(options.length < 3) {
+                let r = letters[Math.floor(Math.random() * letters.length)];
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5); // Shuffle
+
+            speak(`Pilih huruf... ${target}`);
+
+            // UI
+            container.innerHTML = `
+                <div class="text-9xl font-bold text-blue-500 bg-white w-48 h-48 flex items-center justify-center rounded-[3rem] shadow-lg bounce-in mb-8">
+                    ${target}
+                </div>
+                <div class="flex space-x-4 w-full px-4">
+                    ${options.map(opt => `
+                        <button onclick="checkAnswer('${opt}')" class="flex-1 bg-white text-5xl font-bold text-red-500 py-6 rounded-3xl shadow-[0_6px_0_#e5e7eb] active:translate-y-[6px] active:shadow-none transition-all">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- GAME 2: COCOKKAN WARNA ---
+        function initGameWarna(container) {
+            const colors = [
+                {name: 'Merah', hex: 'bg-red-500', id: 'merah'},
+                {name: 'Biru', hex: 'bg-blue-500', id: 'biru'},
+                {name: 'Kuning', hex: 'bg-yellow-400', id: 'kuning'},
+                {name: 'Hijau', hex: 'bg-green-500', id: 'hijau'},
+                {name: 'Ungu', hex: 'bg-purple-500', id: 'ungu'},
+                {name: 'Jingga', hex: 'bg-orange-500', id: 'jingga'},
+                {name: 'Merah Muda', hex: 'bg-pink-400', id: 'merah muda'}
+            ];
+            
+            const targetObj = colors[Math.floor(Math.random() * colors.length)];
+            currentCorrectAnswer = targetObj.name;
+
+            let options = [targetObj];
+            while(options.length < 3) {
+                let r = colors[Math.floor(Math.random() * colors.length)];
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            speak(`Yang mana warna... ${targetObj.name}?`);
+
+            container.innerHTML = `
+                <div class="${targetObj.hex} w-48 h-48 rounded-[3rem] shadow-lg border-8 border-white bounce-in mb-8"></div>
+                <div class="flex flex-col space-y-4 w-full px-8">
+                    ${options.map(opt => `
+                        <button onclick="checkAnswer('${opt.name}')" class="bg-white text-2xl font-bold text-gray-700 py-4 rounded-3xl shadow-[0_5px_0_#e5e7eb] active:translate-y-[5px] active:shadow-none transition-all">
+                            ${opt.name}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- GAME 3: HITUNG ANGKA ---
+        function initGameAngka(container) {
+            const emojis = ['🍎', '🚗', '🎈', '🐶', '⭐', '🍓'];
+            const targetEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            const targetNumber = Math.floor(Math.random() * 9) + 2; // 2 to 10 items
+            currentCorrectAnswer = targetNumber.toString();
+
+            let options = [targetNumber];
+            while(options.length < 3) {
+                let r = Math.floor(Math.random() * 10) + 1;
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            speak(`Ada berapa jumlahnya? Ayo kita hitung!`);
+
+            let itemsHTML = '';
+            for(let i=0; i<targetNumber; i++){
+                itemsHTML += `<div class="text-5xl bounce-in" style="animation-delay: ${i*0.1}s">${targetEmoji}</div>`;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white p-6 rounded-[2rem] shadow-lg mb-8 w-11/12 min-h-[200px] flex flex-wrap items-center justify-center gap-4">
+                    ${itemsHTML}
+                </div>
+                <div class="flex space-x-4 w-full px-4">
+                    ${options.map(opt => `
+                        <button onclick="checkAnswer('${opt}')" class="flex-1 bg-blue-400 text-white text-5xl font-bold py-6 rounded-3xl shadow-[0_6px_0_#2563eb] active:translate-y-[6px] active:shadow-none transition-all">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- GAME 4: PUZZLE BAYANGAN ---
+        function initGamePuzzle(container) {
+            const items = ['🦁', '🐢', '🦋', '🐙', '🦖', '🚀', '🚁'];
+            const target = items[Math.floor(Math.random() * items.length)];
+            currentCorrectAnswer = target;
+
+            let options = [target];
+            while(options.length < 3) {
+                let r = items[Math.floor(Math.random() * items.length)];
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            speak(`Temukan bentuk yang cocok dengan bayangan ini.`);
+
+            container.innerHTML = `
+                <div class="text-[150px] shadow-puzzle bounce-in mb-8 leading-none">
+                    ${target}
+                </div>
+                <div class="flex space-x-4 w-full px-4">
+                    ${options.map(opt => `
+                        <button onclick="checkAnswer('${opt}')" class="flex-1 bg-white text-[70px] py-4 rounded-3xl shadow-[0_6px_0_#e5e7eb] active:translate-y-[6px] active:shadow-none transition-all flex justify-center items-center leading-none">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- GAME 5: SUARA HEWAN ---
+        function initGameHewan(container) {
+            const animals = [
+                {emoji: '🐄', name: 'Sapi', sound: 'Mooooo, mooooo'},
+                {emoji: '🐈', name: 'Kucing', sound: 'Meong, meong, meong'},
+                {emoji: '🐕', name: 'Anjing', sound: 'Guk guk guk'},
+                {emoji: '🐓', name: 'Ayam', sound: 'Kuku ruyuk'},
+                {emoji: '🦆', name: 'Bebek', sound: 'Kwek kwek kwek kwek'},
+                {emoji: '🐑', name: 'Kambing', sound: 'Mbeeek, mbeeek'}
+            ];
+            
+            const targetObj = animals[Math.floor(Math.random() * animals.length)];
+            currentCorrectAnswer = targetObj.emoji;
+
+            let options = [targetObj];
+            while(options.length < 3) {
+                let r = animals[Math.floor(Math.random() * animals.length)];
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            // Button to play sound
+            window.playAnimalSound = function() {
+                speak(targetObj.sound, 0.7, 1);
+            };
+
+            speak("Klik tombol dengar, lalu tebak hewan apakah itu?");
+
+            container.innerHTML = `
+                <button onclick="playAnimalSound()" class="bg-orange-400 text-white text-2xl font-bold py-6 px-10 rounded-[3rem] shadow-[0_6px_0_#c2410c] active:translate-y-[6px] active:shadow-none transition-all bounce-in mb-8 flex flex-col items-center">
+                    <span class="text-6xl mb-2">🔊</span>
+                    Dengarkan Suara!
+                </button>
+                <div class="flex space-x-4 w-full px-4">
+                    ${options.map(opt => `
+                        <button onclick="checkAnswer('${opt.emoji}')" class="flex-1 bg-white text-[60px] py-4 rounded-3xl shadow-[0_6px_0_#e5e7eb] active:translate-y-[6px] active:shadow-none transition-all flex justify-center items-center leading-none">
+                            ${opt.emoji}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Auto play sound slightly after load
+            setTimeout(playAnimalSound, 2500);
+        }
+
+        // --- CORE LOGIC ---
+        function checkAnswer(answer) {
+            if (isProcessing) return; // Prevent double click
+            
+            if (answer === currentCorrectAnswer) {
+                isProcessing = true;
+                playSound('benar');
+                globalStars++;
+                updateStars();
+                
+                const pujian = ["Wah, pintar sekali!", "Hebat!", "Jawaban yang benar!", "Luar biasa!"];
+                const ucap = pujian[Math.floor(Math.random() * pujian.length)];
+                document.getElementById('reward-text').innerText = ucap;
+                speak(ucap);
+
+                document.getElementById('reward-overlay').classList.remove('hidden');
+            } else {
+                playSound('salah');
+                speak("Ups, coba lagi ya!", 0.9, 1.2);
+                
+                // Shake effect on wrong answer (Optional visual feedback)
+                document.getElementById('game-content').classList.add('animate-pulse');
+                setTimeout(() => {
+                    document.getElementById('game-content').classList.remove('animate-pulse');
+                }, 500);
+            }
+        }
+
+        function nextLevel() {
+            document.getElementById('reward-overlay').classList.add('hidden');
+            loadLevel(); // Load next random question
+        }
+
+    </script>
+</body>
+</html>
